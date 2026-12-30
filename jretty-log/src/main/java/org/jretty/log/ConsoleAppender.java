@@ -25,12 +25,12 @@ public abstract class ConsoleAppender implements Logger, LoggerSupport, Serializ
 
     private static final long serialVersionUID = -4590068452485045670L;
 
-    protected static Level globalLevel = Level.DEBUG;
+    protected static volatile Level globalLevel = Level.DEBUG;
     private static final String MSG_SPLIT = " --> ";
     public static final String CAUSED_BY = " --> Caused by: \n|- ";
-    private static String classNameLayout;
-    private static boolean showThread;
-    private static int lineLengthLimit = 32000;
+    private static volatile String classNameLayout;
+    private static volatile boolean showThread;
+    private static volatile int lineLengthLimit = 32000;
     private boolean showMeta = true;
 
     protected boolean isEffectiveLevel(Level level) {
@@ -84,17 +84,19 @@ public abstract class ConsoleAppender implements Logger, LoggerSupport, Serializ
         }
 
         if (level.isGreaterOrEqual(Level.ERROR)) {
-            if (sb.length() <= lineLengthLimit) {
-                System.err.println(sb.toString());
-            } else {
-                System.err.println(sb.replace(lineLengthLimit - 32, sb.length(), "....(len=" + sb.length() + ")"));
-            }
+            println(System.err, sb);
         } else {
-            if (sb.length() <= lineLengthLimit) {
-                System.out.println(sb);
-            } else {
-                System.out.println(sb.replace(lineLengthLimit - 32, sb.length(), "....(len=" + sb.length() + ")"));
-            }
+            println(System.out, sb);
+        }
+    }
+
+    private static void println(java.io.PrintStream stream, StringBuilder sb) {
+        if (sb.length() <= lineLengthLimit) {
+            stream.println(sb.toString());
+        } else {
+            // 防止lineLengthLimit设置过小（<32）导致截断起点为负
+            int cut = Math.max(0, lineLengthLimit - 32);
+            stream.println(sb.replace(cut, sb.length(), "....(len=" + sb.length() + ")"));
         }
     }
 
@@ -128,6 +130,9 @@ public abstract class ConsoleAppender implements Logger, LoggerSupport, Serializ
 
     // --------- helper methods for this class-------
     private static String stripToSimpleClassName(String className) {
+        if (className == null) {
+            return "";
+        }
         int pos = className.lastIndexOf(".") + 1;
         return className.substring(pos);
     }

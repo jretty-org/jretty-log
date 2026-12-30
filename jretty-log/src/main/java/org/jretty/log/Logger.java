@@ -31,6 +31,10 @@ public interface Logger extends BasicLog {
 
     boolean isInfoEnabled();
 
+    boolean isWarnEnabled();
+
+    boolean isErrorEnabled();
+
     /**
      * 调用底层的通用log方法来输出日志
      * 

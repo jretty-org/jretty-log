@@ -34,11 +34,6 @@ public class LogbackLogger implements org.jretty.log.Logger, LoggerSupport, Seri
     /** Logger name */
     private final String name;
 
-    /**
-     * The underlying Logger implementation we are using.
-     */
-    protected transient volatile org.slf4j.Logger logger = null;
-    
     static {
         org.slf4j.LoggerFactory.getLogger(LogbackLogger.class);
     }
@@ -55,8 +50,11 @@ public class LogbackLogger implements org.jretty.log.Logger, LoggerSupport, Seri
     }
 
     public LogbackLogger(String name) {
+        // 构造器内不能经slf4j工厂解析logger：当类路径上是jretty-slf4j（复刻的org.slf4j）
+        // 而非官方slf4j-api+logback绑定组合时，LogbackLogger.getLogger → JrettySlf4jLogFactory
+        // → LogFactory.getLogger → new LogbackLogger 会无限递归直到栈溢出。
+        // 所有日志方法本来就每次即时调用getLogger()，这里不做预初始化。
         this.name = name;
-        this.logger = getLogger();
     }
 
     @Override
@@ -233,7 +231,8 @@ public class LogbackLogger implements org.jretty.log.Logger, LoggerSupport, Seri
         else {
             throw new IllegalStateException("Level " + lev + " is not recognized.");
         }
-        ((LocationAwareLogger)getLogger()).log(null, FQCN, level, String.valueOf(msg), msgParams, t);
+        // 使用调用方传入的FQCN定位用户代码帧；未传入时回退为默认FQCN
+        ((LocationAwareLogger)getLogger()).log(null, callerFQCN != null ? callerFQCN : FQCN, level, String.valueOf(msg), msgParams, t);
     }
 
     @Override
@@ -249,6 +248,14 @@ public class LogbackLogger implements org.jretty.log.Logger, LoggerSupport, Seri
     @Override
     public boolean isInfoEnabled() {
         return getLogger().isInfoEnabled();
+    }
+
+    public boolean isWarnEnabled() {
+        return getLogger().isWarnEnabled();
+    }
+
+    public boolean isErrorEnabled() {
+        return getLogger().isErrorEnabled();
     }
 
     @Override

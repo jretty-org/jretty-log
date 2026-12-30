@@ -41,6 +41,45 @@ public class EventRecodingLogger implements Logger {
         eventQueue.add(loggingEvent);
     }
 
+    private void recordEvent2Args(Level level, Marker marker, String msg, Object arg1, Object arg2) {
+        if (arg2 instanceof Throwable) {
+            recordEvent(level, marker, msg, new Object[] { arg1 }, (Throwable) arg2);
+        } else {
+            recordEvent(level, marker, msg, new Object[] { arg1, arg2 }, null);
+        }
+    }
+
+    private void recordEventArgArray(Level level, Marker marker, String msg, Object... args) {
+        Throwable throwable = getThrowableCandidate(args);
+        if (throwable != null) {
+            args = trimmedCopy(args);
+        }
+        recordEvent(level, marker, msg, args, throwable);
+    }
+
+    private static Throwable getThrowableCandidate(Object[] argArray) {
+        if (argArray == null || argArray.length == 0) {
+            return null;
+        }
+        Object lastEntry = argArray[argArray.length - 1];
+        if (lastEntry instanceof Throwable) {
+            return (Throwable) lastEntry;
+        }
+        return null;
+    }
+
+    private static Object[] trimmedCopy(Object[] argArray) {
+        if (argArray.length == 0) {
+            throw new IllegalStateException("non-sensical empty or null argument array passed");
+        }
+        int trimmedLen = argArray.length - 1;
+        Object[] trimmed = new Object[trimmedLen];
+        if (trimmedLen > 0) {
+            System.arraycopy(argArray, 0, trimmed, 0, trimmedLen);
+        }
+        return trimmed;
+    }
+
     public boolean isTraceEnabled() {
         return true;
     }
@@ -50,15 +89,15 @@ public class EventRecodingLogger implements Logger {
     }
 
     public void trace(String format, Object arg) {
-        recordEvent(Level.TRACE, format, new Object[] { arg }, null);
+        recordEventArgArray(Level.TRACE, null, format, arg);
     }
 
     public void trace(String format, Object arg1, Object arg2) {
-        recordEvent(Level.TRACE, format, new Object[] { arg1, arg2 }, null);
+        recordEvent2Args(Level.TRACE, null, format, arg1, arg2);
     }
 
     public void trace(String format, Object... arguments) {
-        recordEvent(Level.TRACE, format, arguments, null);
+        recordEventArgArray(Level.TRACE, null, format, arguments);
     }
 
     public void trace(String msg, Throwable t) {
@@ -75,15 +114,15 @@ public class EventRecodingLogger implements Logger {
     }
 
     public void trace(Marker marker, String format, Object arg) {
-        recordEvent(Level.TRACE, marker, format, new Object[] { arg }, null);
+        recordEventArgArray(Level.TRACE, marker, format, arg);
     }
 
     public void trace(Marker marker, String format, Object arg1, Object arg2) {
-        recordEvent(Level.TRACE, marker, format, new Object[] { arg1, arg2 }, null);
+        recordEvent2Args(Level.TRACE, marker, format, arg1, arg2);
     }
 
     public void trace(Marker marker, String format, Object... argArray) {
-        recordEvent(Level.TRACE, marker, format, argArray, null);
+        recordEventArgArray(Level.TRACE, marker, format, argArray);
 
     }
 
@@ -96,21 +135,21 @@ public class EventRecodingLogger implements Logger {
     }
 
     public void debug(String msg) {
-        recordEvent(Level.TRACE, msg, null, null);
+        recordEvent(Level.DEBUG, msg, null, null);
     }
 
     public void debug(String format, Object arg) {
-        recordEvent(Level.DEBUG, format, new Object[] { arg }, null);
+        recordEventArgArray(Level.DEBUG, null, format, arg);
 
     }
 
     public void debug(String format, Object arg1, Object arg2) {
-        recordEvent(Level.DEBUG, format, new Object[] { arg1, arg2 }, null);
+        recordEvent2Args(Level.DEBUG, null, format, arg1, arg2);
 
     }
 
     public void debug(String format, Object... arguments) {
-        recordEvent(Level.DEBUG, format, arguments, null);
+        recordEventArgArray(Level.DEBUG, null, format, arguments);
     }
 
     public void debug(String msg, Throwable t) {
@@ -126,15 +165,15 @@ public class EventRecodingLogger implements Logger {
     }
 
     public void debug(Marker marker, String format, Object arg) {
-        recordEvent(Level.DEBUG, marker, format, new Object[] { arg }, null);
+        recordEventArgArray(Level.DEBUG, marker, format, arg);
     }
 
     public void debug(Marker marker, String format, Object arg1, Object arg2) {
-        recordEvent(Level.DEBUG, marker, format, new Object[] { arg1, arg2 }, null);
+        recordEvent2Args(Level.DEBUG, marker, format, arg1, arg2);
     }
 
     public void debug(Marker marker, String format, Object... arguments) {
-        recordEvent(Level.DEBUG, marker, format, arguments, null);
+        recordEventArgArray(Level.DEBUG, marker, format, arguments);
     }
 
     public void debug(Marker marker, String msg, Throwable t) {
@@ -150,15 +189,15 @@ public class EventRecodingLogger implements Logger {
     }
 
     public void info(String format, Object arg) {
-        recordEvent(Level.INFO, format, new Object[] { arg }, null);
+        recordEventArgArray(Level.INFO, null, format, arg);
     }
 
     public void info(String format, Object arg1, Object arg2) {
-        recordEvent(Level.INFO, format, new Object[] { arg1, arg2 }, null);
+        recordEvent2Args(Level.INFO, null, format, arg1, arg2);
     }
 
     public void info(String format, Object... arguments) {
-        recordEvent(Level.INFO, format, arguments, null);
+        recordEventArgArray(Level.INFO, null, format, arguments);
     }
 
     public void info(String msg, Throwable t) {
@@ -174,15 +213,15 @@ public class EventRecodingLogger implements Logger {
     }
 
     public void info(Marker marker, String format, Object arg) {
-        recordEvent(Level.INFO, marker, format, new Object[] { arg }, null);
+        recordEventArgArray(Level.INFO, marker, format, arg);
     }
 
     public void info(Marker marker, String format, Object arg1, Object arg2) {
-        recordEvent(Level.INFO, marker, format, new Object[] { arg1, arg2 }, null);
+        recordEvent2Args(Level.INFO, marker, format, arg1, arg2);
     }
 
     public void info(Marker marker, String format, Object... arguments) {
-        recordEvent(Level.INFO, marker, format, arguments, null);
+        recordEventArgArray(Level.INFO, marker, format, arguments);
     }
 
     public void info(Marker marker, String msg, Throwable t) {
@@ -199,16 +238,16 @@ public class EventRecodingLogger implements Logger {
     }
 
     public void warn(String format, Object arg) {
-        recordEvent(Level.WARN, format, new Object[] { arg }, null);
+        recordEventArgArray(Level.WARN, null, format, arg);
 
     }
 
     public void warn(String format, Object arg1, Object arg2) {
-        recordEvent(Level.WARN, format, new Object[] { arg1, arg2 }, null);
+        recordEvent2Args(Level.WARN, null, format, arg1, arg2);
     }
 
     public void warn(String format, Object... arguments) {
-        recordEvent(Level.WARN, format, arguments, null);
+        recordEventArgArray(Level.WARN, null, format, arguments);
     }
 
     public void warn(String msg, Throwable t) {
@@ -220,20 +259,20 @@ public class EventRecodingLogger implements Logger {
     }
 
     public void warn(Marker marker, String msg) {
-        recordEvent(Level.WARN, msg, null, null);
+        recordEvent(Level.WARN, marker, msg, null, null);
     }
 
     public void warn(Marker marker, String format, Object arg) {
-        recordEvent(Level.WARN, format, new Object[] { arg }, null);
+        recordEventArgArray(Level.WARN, marker, format, arg);
     }
 
     public void warn(Marker marker, String format, Object arg1, Object arg2) {
-        recordEvent(Level.WARN, marker, format, new Object[] { arg1, arg2 }, null);
+        recordEvent2Args(Level.WARN, marker, format, arg1, arg2);
 
     }
 
     public void warn(Marker marker, String format, Object... arguments) {
-        recordEvent(Level.WARN, marker, format, arguments, null);
+        recordEventArgArray(Level.WARN, marker, format, arguments);
     }
 
     public void warn(Marker marker, String msg, Throwable t) {
@@ -249,17 +288,17 @@ public class EventRecodingLogger implements Logger {
     }
 
     public void error(String format, Object arg) {
-        recordEvent(Level.ERROR, format, new Object[] { arg }, null);
+        recordEventArgArray(Level.ERROR, null, format, arg);
 
     }
 
     public void error(String format, Object arg1, Object arg2) {
-        recordEvent(Level.ERROR, format, new Object[] { arg1, arg2 }, null);
+        recordEvent2Args(Level.ERROR, null, format, arg1, arg2);
 
     }
 
     public void error(String format, Object... arguments) {
-        recordEvent(Level.ERROR, format, arguments, null);
+        recordEventArgArray(Level.ERROR, null, format, arguments);
 
     }
 
@@ -277,16 +316,16 @@ public class EventRecodingLogger implements Logger {
     }
 
     public void error(Marker marker, String format, Object arg) {
-        recordEvent(Level.ERROR, marker, format, new Object[] { arg }, null);
+        recordEventArgArray(Level.ERROR, marker, format, arg);
 
     }
 
     public void error(Marker marker, String format, Object arg1, Object arg2) {
-        recordEvent(Level.ERROR, marker, format, new Object[] { arg1, arg2 }, null);
+        recordEvent2Args(Level.ERROR, marker, format, arg1, arg2);
     }
 
     public void error(Marker marker, String format, Object... arguments) {
-        recordEvent(Level.ERROR, marker, format, arguments, null);
+        recordEventArgArray(Level.ERROR, marker, format, arguments);
     }
 
     public void error(Marker marker, String msg, Throwable t) {

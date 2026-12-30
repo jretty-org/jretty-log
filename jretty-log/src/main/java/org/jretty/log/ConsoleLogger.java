@@ -212,6 +212,14 @@ public class ConsoleLogger extends ConsoleAppender {
         return isEffectiveLevel(Level.INFO);
     }
 
+    public boolean isWarnEnabled() {
+        return isEffectiveLevel(Level.WARN);
+    }
+
+    public boolean isErrorEnabled() {
+        return isEffectiveLevel(Level.ERROR);
+    }
+
     @Override
     public String getName() {
         return className;

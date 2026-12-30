@@ -14,20 +14,32 @@
  */
 package org.slf4j.spec;
 
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+
 import org.slf4j.ILoggerFactory;
 import org.slf4j.Logger;
 
 /**
- * 
+ *
  * @author zollty
  * @since 2015-6-10
  */
 public class JrettySlf4jLogFactory implements ILoggerFactory {
 
+    // 与官方binding一致：同名Logger返回同一实例
+    private static final ConcurrentMap<String, Logger> loggerCache = new ConcurrentHashMap<String, Logger>();
+
     @Override
     public Logger getLogger(String name) {
-        
-        return new JrettySlf4jLog( org.jretty.log.LogFactory.getLogger(name) );
+
+        Logger instance = loggerCache.get(name);
+        if (instance != null) {
+            return instance;
+        }
+        Logger newInstance = new JrettySlf4jLog( org.jretty.log.LogFactory.getLogger(name) );
+        Logger oldInstance = loggerCache.putIfAbsent(name, newInstance);
+        return oldInstance == null ? newInstance : oldInstance;
     }
 
 }

@@ -107,18 +107,22 @@ public class MDC {
         try {
             mdcAdapter = bwCompatibleGetMDCAdapterFromBinder();
         } catch (NoClassDefFoundError ncde) {
-            mdcAdapter = new NOPMDCAdapter();
+            // 本模块自身就是binding，jar内置BasicMDCAdapter作为默认实现，
+            // 避免MDC静默退化为no-op（put/get全部丢失）
+            mdcAdapter = new BasicMDCAdapter();
             String msg = ncde.getMessage();
             if (msg != null && msg.contains("StaticMDCBinder")) {
                 Util.report("Failed to load class \"org.slf4j.impl.StaticMDCBinder\".");
-                Util.report("Defaulting to no-operation MDCAdapter implementation.");
+                Util.report("Defaulting to built-in BasicMDCAdapter implementation.");
                 Util.report("See " + NO_STATIC_MDC_BINDER_URL + " for further details.");
             } else {
                 throw ncde;
             }
-        } catch (Exception e) {
-            // we should never get here
-            Util.report("MDC binding unsuccessful.", e);
+        } catch (Throwable t) {
+            // 存根绑定类初始化失败抛ExceptionInInitializerError（Error），Exception接不住，
+            // 否则MDC类初始化直接崩溃
+            mdcAdapter = new BasicMDCAdapter();
+            Util.report("MDC binding unsuccessful, defaulting to built-in BasicMDCAdapter implementation.", t);
         }
     }
 

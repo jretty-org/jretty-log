@@ -49,7 +49,7 @@
       <dependency>
         <groupId>org.jretty</groupId>
         <artifactId>jretty-log</artifactId>
-        <version>1.2.1</version>
+        <version>1.2.2</version>
       </dependency>
 
       <dependency>
@@ -118,6 +118,12 @@
     <!-- PLUGINS Config Management -->
     <pluginManagement>
       <plugins>
+
+        <!-- 覆盖父pom的3.12.0：该版本对无测试源码的模块在testCompile阶段崩溃（generated-test-sources目录不存在），3.13.0修复 -->
+        <plugin>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>3.13.0</version>
+        </plugin>
 
         <!-- jar-plugin config -->
         <plugin>

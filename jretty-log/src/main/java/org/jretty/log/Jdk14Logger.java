@@ -93,7 +93,7 @@ public class Jdk14Logger implements org.jretty.log.Logger, LoggerSupport, Serial
      */
     @Override
     public void trace(Object message) {
-        log.logp(Level.FINEST, loggerName, getMethodInfo(loggerName), message.toString());
+        log.logp(Level.FINEST, loggerName, getMethodInfo(loggerName), message != null ? message.toString() : null);
     }
 
     @Override
@@ -103,22 +103,22 @@ public class Jdk14Logger implements org.jretty.log.Logger, LoggerSupport, Serial
 
     @Override
     public void trace(Throwable e, Object message) {
-        log.logp(Level.FINEST, loggerName, getMethodInfo(loggerName), message.toString(), e);
+        log.logp(Level.FINEST, loggerName, getMethodInfo(loggerName), message != null ? message.toString() : null, e);
     }
 
     @Override
     public void trace(Object message, Object... msgParams) {
-        log.logp(Level.FINEST, loggerName, getMethodInfo(loggerName), LogUtils.replace(message.toString(), msgParams));
+        log.logp(Level.FINEST, loggerName, getMethodInfo(loggerName), LogUtils.replace(message != null ? message.toString() : null, msgParams));
     }
 
     @Override
     public void trace(Throwable e, Object message, Object... msgParams) {
-        log.logp(Level.FINEST, loggerName, getMethodInfo(loggerName), LogUtils.replace(message.toString(), msgParams), e);
+        log.logp(Level.FINEST, loggerName, getMethodInfo(loggerName), LogUtils.replace(message != null ? message.toString() : null, msgParams), e);
     }
 
     @Override
     public void debug(Object message) {
-        log.logp(Level.FINE, loggerName, getMethodInfo(loggerName), message.toString());
+        log.logp(Level.FINE, loggerName, getMethodInfo(loggerName), message != null ? message.toString() : null);
     }
 
     @Override
@@ -128,22 +128,22 @@ public class Jdk14Logger implements org.jretty.log.Logger, LoggerSupport, Serial
 
     @Override
     public void debug(Throwable e, Object message) {
-        log.logp(Level.FINE, loggerName, getMethodInfo(loggerName), message.toString(), e);
+        log.logp(Level.FINE, loggerName, getMethodInfo(loggerName), message != null ? message.toString() : null, e);
     }
 
     @Override
     public void debug(Object message, Object... msgParams) {
-        log.logp(Level.FINE, loggerName, getMethodInfo(loggerName), LogUtils.replace(message.toString(), msgParams));
+        log.logp(Level.FINE, loggerName, getMethodInfo(loggerName), LogUtils.replace(message != null ? message.toString() : null, msgParams));
     }
 
     @Override
     public void debug(Throwable e, Object message, Object... msgParams) {
-        log.logp(Level.FINE, loggerName, getMethodInfo(loggerName), LogUtils.replace(message.toString(), msgParams), e);
+        log.logp(Level.FINE, loggerName, getMethodInfo(loggerName), LogUtils.replace(message != null ? message.toString() : null, msgParams), e);
     }
 
     @Override
     public void info(Object message) {
-        log.logp(Level.INFO, loggerName, getMethodInfo(loggerName), message.toString());
+        log.logp(Level.INFO, loggerName, getMethodInfo(loggerName), message != null ? message.toString() : null);
     }
 
     @Override
@@ -153,22 +153,22 @@ public class Jdk14Logger implements org.jretty.log.Logger, LoggerSupport, Serial
 
     @Override
     public void info(Throwable e, Object message) {
-        log.logp(Level.INFO, loggerName, getMethodInfo(loggerName), message.toString(), e);
+        log.logp(Level.INFO, loggerName, getMethodInfo(loggerName), message != null ? message.toString() : null, e);
     }
 
     @Override
     public void info(Object message, Object... msgParams) {
-        log.logp(Level.INFO, loggerName, getMethodInfo(loggerName), LogUtils.replace(message.toString(), msgParams));
+        log.logp(Level.INFO, loggerName, getMethodInfo(loggerName), LogUtils.replace(message != null ? message.toString() : null, msgParams));
     }
 
     @Override
     public void info(Throwable e, Object message, Object... msgParams) {
-        log.logp(Level.INFO, loggerName, getMethodInfo(loggerName), LogUtils.replace(message.toString(), msgParams), e);
+        log.logp(Level.INFO, loggerName, getMethodInfo(loggerName), LogUtils.replace(message != null ? message.toString() : null, msgParams), e);
     }
 
     @Override
     public void warn(Object message) {
-        log.logp(Level.WARNING, loggerName, getMethodInfo(loggerName), message.toString());
+        log.logp(Level.WARNING, loggerName, getMethodInfo(loggerName), message != null ? message.toString() : null);
     }
 
     @Override
@@ -178,22 +178,22 @@ public class Jdk14Logger implements org.jretty.log.Logger, LoggerSupport, Serial
 
     @Override
     public void warn(Throwable e, Object message) {
-        log.logp(Level.WARNING, loggerName, getMethodInfo(loggerName), message.toString(), e);
+        log.logp(Level.WARNING, loggerName, getMethodInfo(loggerName), message != null ? message.toString() : null, e);
     }
 
     @Override
     public void warn(Object message, Object... msgParams) {
-        log.logp(Level.WARNING, loggerName, getMethodInfo(loggerName), LogUtils.replace(message.toString(), msgParams));
+        log.logp(Level.WARNING, loggerName, getMethodInfo(loggerName), LogUtils.replace(message != null ? message.toString() : null, msgParams));
     }
 
     @Override
     public void warn(Throwable e, Object message, Object... msgParams) {
-        log.logp(Level.WARNING, loggerName, getMethodInfo(loggerName), LogUtils.replace(message.toString(), msgParams), e);
+        log.logp(Level.WARNING, loggerName, getMethodInfo(loggerName), LogUtils.replace(message != null ? message.toString() : null, msgParams), e);
     }
 
     @Override
     public void error(Object message) {
-        log.logp(Level.SEVERE, loggerName, getMethodInfo(loggerName), message.toString());
+        log.logp(Level.SEVERE, loggerName, getMethodInfo(loggerName), message != null ? message.toString() : null);
     }
 
     @Override
@@ -203,17 +203,17 @@ public class Jdk14Logger implements org.jretty.log.Logger, LoggerSupport, Serial
 
     @Override
     public void error(Throwable e, Object message) {
-        log.logp(Level.SEVERE, loggerName, getMethodInfo(loggerName), message.toString(), e);
+        log.logp(Level.SEVERE, loggerName, getMethodInfo(loggerName), message != null ? message.toString() : null, e);
     }
 
     @Override
     public void error(Object message, Object... msgParams) {
-        log.logp(Level.SEVERE, loggerName, getMethodInfo(loggerName), LogUtils.replace(message.toString(), msgParams));
+        log.logp(Level.SEVERE, loggerName, getMethodInfo(loggerName), LogUtils.replace(message != null ? message.toString() : null, msgParams));
     }
 
     @Override
     public void error(Throwable e, Object message, Object... msgParams) {
-        log.logp(Level.SEVERE, loggerName, getMethodInfo(loggerName), LogUtils.replace(message.toString(), msgParams), e);
+        log.logp(Level.SEVERE, loggerName, getMethodInfo(loggerName), LogUtils.replace(message != null ? message.toString() : null, msgParams), e);
     }
 
     @Override
@@ -247,7 +247,7 @@ public class Jdk14Logger implements org.jretty.log.Logger, LoggerSupport, Serial
             throw new IllegalStateException("Level " + level + " is not recognized.");
         }
         if (log.isLoggable(julLevel)) {
-            log(callerFQCN, julLevel, LogUtils.replace(message.toString(), msgParams), t);
+            log(callerFQCN, julLevel, LogUtils.replace(message != null ? message.toString() : null, msgParams), t);
         }
     }
 
@@ -264,6 +264,14 @@ public class Jdk14Logger implements org.jretty.log.Logger, LoggerSupport, Serial
     @Override
     public boolean isInfoEnabled() {
         return log.isLoggable(Level.INFO);
+    }
+
+    public boolean isWarnEnabled() {
+        return log.isLoggable(Level.WARNING);
+    }
+
+    public boolean isErrorEnabled() {
+        return log.isLoggable(Level.SEVERE);
     }
 
     // --------------------------------------------------------- Private Methods
@@ -343,126 +351,126 @@ public class Jdk14Logger implements org.jretty.log.Logger, LoggerSupport, Serial
 
     @Override
     public void trace(Object message, Object p0) {
-        log.logp(Level.FINEST, loggerName, getMethodInfo(loggerName), LogUtils.replace(message.toString(), p0));
+        log.logp(Level.FINEST, loggerName, getMethodInfo(loggerName), LogUtils.replace(message != null ? message.toString() : null, p0));
     }
 
     @Override
     public void trace(Object message, Object p0, Object p1) {
         log.logp(Level.FINEST, loggerName, getMethodInfo(loggerName), 
-                LogUtils.replace(message.toString(), p0, p1));
+                LogUtils.replace(message != null ? message.toString() : null, p0, p1));
     }
 
     @Override
     public void trace(Object message, Object p0, Object p1, Object p2) {
         log.logp(Level.FINEST, loggerName, getMethodInfo(loggerName), 
-                LogUtils.replace(message.toString(), p0, p1, p2));
+                LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2));
     }
 
     @Override
     public void trace(Object message, Object p0, Object p1, Object p2, Object p3) {
         log.logp(Level.FINEST, loggerName, getMethodInfo(loggerName), 
-                LogUtils.replace(message.toString(), p0, p1, p2, p3));
+                LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2, p3));
     }
 
     @Override
     public void trace(Object message, Object p0, Object p1, Object p2, Object p3, Object p4) {
         log.logp(Level.FINEST, loggerName, getMethodInfo(loggerName), 
-                LogUtils.replace(message.toString(), p0, p1, p2, p3, p4));
+                LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2, p3, p4));
     }
 
     @Override
     public void trace(Object message, Object p0, Object p1, Object p2, Object p3, Object p4, Object p5) {
         log.logp(Level.FINEST, loggerName, getMethodInfo(loggerName), 
-                LogUtils.replace(message.toString(), p0, p1, p2, p3, p4, p5));
+                LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2, p3, p4, p5));
     }
 
     @Override
     public void trace(Object message, Object p0, Object p1, Object p2, Object p3, Object p4, Object p5, Object p6) {
         log.logp(Level.FINEST, loggerName, getMethodInfo(loggerName), 
-                LogUtils.replace(message.toString(), p0, p1, p2, p3, p4, p5, p6));
+                LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2, p3, p4, p5, p6));
     }
 
     @Override
     public void trace(Object message, Object p0, Object p1, Object p2, Object p3, Object p4, Object p5, Object p6,
             Object p7) {
         log.logp(Level.FINEST, loggerName, getMethodInfo(loggerName), 
-                LogUtils.replace(message.toString(), p0, p1, p2, p3, p4, p5, p6, p7));
+                LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2, p3, p4, p5, p6, p7));
     }
 
     @Override
     public void trace(Object message, Object p0, Object p1, Object p2, Object p3, Object p4, Object p5, Object p6,
             Object p7, Object p8) {
         log.logp(Level.FINEST, loggerName, getMethodInfo(loggerName), 
-                LogUtils.replace(message.toString(), p0, p1, p2, p3, p4, p5, p6, p7, p8));
+                LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2, p3, p4, p5, p6, p7, p8));
     }
 
     @Override
     public void trace(Object message, Object p0, Object p1, Object p2, Object p3, Object p4, Object p5, Object p6,
             Object p7, Object p8, Object p9) {
         log.logp(Level.FINEST, loggerName, getMethodInfo(loggerName), 
-                LogUtils.replace(message.toString(), p0, p1, p2, p3, p4, p5, p6, p7, p8, p9));
+                LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2, p3, p4, p5, p6, p7, p8, p9));
     }
 
     @Override
     public void debug(Object message, Object p0) {
-        log.logp(Level.FINE, loggerName, getMethodInfo(loggerName), LogUtils.replace(message.toString(), p0));
+        log.logp(Level.FINE, loggerName, getMethodInfo(loggerName), LogUtils.replace(message != null ? message.toString() : null, p0));
     }
 
     @Override
     public void debug(Object message, Object p0, Object p1) {
         log.logp(Level.FINE, loggerName, getMethodInfo(loggerName), 
-                LogUtils.replace(message.toString(), p0, p1));
+                LogUtils.replace(message != null ? message.toString() : null, p0, p1));
     }
 
     @Override
     public void debug(Object message, Object p0, Object p1, Object p2) {
         log.logp(Level.FINE, loggerName, getMethodInfo(loggerName), 
-                LogUtils.replace(message.toString(), p0, p1, p2));
+                LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2));
     }
 
     @Override
     public void debug(Object message, Object p0, Object p1, Object p2, Object p3) {
         log.logp(Level.FINE, loggerName, getMethodInfo(loggerName), 
-                LogUtils.replace(message.toString(), p0, p1, p2, p3));
+                LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2, p3));
     }
 
     @Override
     public void debug(Object message, Object p0, Object p1, Object p2, Object p3, Object p4) {
         log.logp(Level.FINE, loggerName, getMethodInfo(loggerName), 
-                LogUtils.replace(message.toString(), p0, p1, p2, p3, p4));
+                LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2, p3, p4));
     }
 
     @Override
     public void debug(Object message, Object p0, Object p1, Object p2, Object p3, Object p4, Object p5) {
         log.logp(Level.FINE, loggerName, getMethodInfo(loggerName), 
-                LogUtils.replace(message.toString(), p0, p1, p2, p3, p4, p5));
+                LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2, p3, p4, p5));
     }
 
     @Override
     public void debug(Object message, Object p0, Object p1, Object p2, Object p3, Object p4, Object p5, Object p6) {
         log.logp(Level.FINE, loggerName, getMethodInfo(loggerName), 
-                LogUtils.replace(message.toString(), p0, p1, p2, p3, p4, p5, p6));
+                LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2, p3, p4, p5, p6));
     }
 
     @Override
     public void debug(Object message, Object p0, Object p1, Object p2, Object p3, Object p4, Object p5, Object p6,
             Object p7) {
         log.logp(Level.FINE, loggerName, getMethodInfo(loggerName), 
-                LogUtils.replace(message.toString(), p0, p1, p2, p3, p4, p5, p6, p7));
+                LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2, p3, p4, p5, p6, p7));
     }
 
     @Override
     public void debug(Object message, Object p0, Object p1, Object p2, Object p3, Object p4, Object p5, Object p6,
             Object p7, Object p8) {
         log.logp(Level.FINE, loggerName, getMethodInfo(loggerName), 
-                LogUtils.replace(message.toString(), p0, p1, p2, p3, p4, p5, p6, p7, p8));
+                LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2, p3, p4, p5, p6, p7, p8));
     }
 
     @Override
     public void debug(Object message, Object p0, Object p1, Object p2, Object p3, Object p4, Object p5, Object p6,
             Object p7, Object p8, Object p9) {
         log.logp(Level.FINE, loggerName, getMethodInfo(loggerName), 
-                LogUtils.replace(message.toString(), p0, p1, p2, p3, p4, p5, p6, p7, p8, p9));
+                LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2, p3, p4, p5, p6, p7, p8, p9));
     }
 
 }

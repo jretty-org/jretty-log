@@ -240,12 +240,12 @@ public class LogUtils {
     public static String getFilenameWithoutExtension(String path) {
         if (null == path)
             return null;
-        int extIndex = path.lastIndexOf(EXTENSION_SEPARATOR);
+        String path2 = path.replace(WINDOWS_FOLDER_SEPARATOR, FOLDER_SEPARATOR);
+        int extIndex = path2.lastIndexOf(EXTENSION_SEPARATOR);
         if (extIndex == -1) {
-            return path.substring(path.lastIndexOf(FOLDER_SEPARATOR) + 1, path.length());
+            return path2.substring(path2.lastIndexOf(FOLDER_SEPARATOR) + 1, path2.length());
             // return null;
         }
-        String path2 = path.replace(WINDOWS_FOLDER_SEPARATOR, FOLDER_SEPARATOR);
         int folderIndex = path2.lastIndexOf(FOLDER_SEPARATOR);
         if (folderIndex > extIndex) {
             // throw new RuntimeException("the path form is not correct!--"+path);
@@ -433,7 +433,7 @@ public class LogUtils {
     
     private static StringBuilder innerLogCache;
 
-    public static void report(String info, Logger log) {
+    public static synchronized void report(String info, Logger log) {
         if (innerLogCache == null) {
             innerLogCache = new StringBuilder();
         }

@@ -59,25 +59,26 @@ public class LoggerManager {
                 loge = new LoggerExeInfo(name);
                 loggerExeMap.put(name, loge);
             }
-        }
-        switch (level) {
-        case 5:
-            loge.traceCount++;
-            break;
-        case 6:
-            loge.debugCount++;
-            break;
-        case 7:
-            loge.infoCount++;
-            break;
-        case 8:
-            loge.warnCount++;
-            break;
-        case 9:
-            loge.errorCount++;
-            break;
-        default:
-            break;
+            // 计数必须在锁内完成，否则并发自增会丢失更新
+            switch (level) {
+            case 5:
+                loge.traceCount++;
+                break;
+            case 6:
+                loge.debugCount++;
+                break;
+            case 7:
+                loge.infoCount++;
+                break;
+            case 8:
+                loge.warnCount++;
+                break;
+            case 9:
+                loge.errorCount++;
+                break;
+            default:
+                break;
+            }
         }
     }
 
@@ -89,15 +90,18 @@ public class LoggerManager {
 
         @Override
         public int compare(LoggerExeInfo log1, LoggerExeInfo log2) {
-            long count1 = log1.getDebugCount() + log1.getErrorCount() + 
+            long count1 = log1.getDebugCount() + log1.getErrorCount() +
                     log1.getInfoCount() + log1.getTraceCount() + log1.getWarnCount();
-            long count2 = log2.getDebugCount() + log2.getErrorCount() + 
+            long count2 = log2.getDebugCount() + log2.getErrorCount() +
                     log2.getInfoCount() + log2.getTraceCount() + log2.getWarnCount();
             if (count1 < count2) { // 降序
                 return 1;
             }
-            else {
+            else if (count1 > count2) {
                 return -1;
+            }
+            else {
+                return 0;
             }
         }
     }

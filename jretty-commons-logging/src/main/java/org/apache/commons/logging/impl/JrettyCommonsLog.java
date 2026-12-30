@@ -69,21 +69,21 @@ public class JrettyCommonsLog implements org.apache.commons.logging.Log, Seriali
      * Directly delegates to the wrapped <code>org.slf4j.Logger</code> instance.
      */
     public boolean isWarnEnabled() {
-        return true;
+        return logger.isWarnEnabled();
     }
 
     /**
      * Directly delegates to the wrapped <code>org.slf4j.Logger</code> instance.
      */
     public boolean isErrorEnabled() {
-        return true;
+        return logger.isErrorEnabled();
     }
 
     /**
      * Delegates to the <code>isErrorEnabled<code> method of the wrapped 
      */
     public boolean isFatalEnabled() {
-        return true;
+        return logger.isErrorEnabled();
     }
 
     /**

@@ -54,6 +54,14 @@
       <scope>test</scope>
     </dependency>
 
+    <!-- 用于验证"复刻模式+logback"组合下LogbackLogger快速失败而非栈溢出；
+         本模块自身的org.slf4j类在target/classes中先于官方slf4j-api加载 -->
+    <dependency>
+      <groupId>ch.qos.logback</groupId>
+      <artifactId>logback-classic</artifactId>
+      <scope>test</scope>
+    </dependency>
+
   </dependencies>
 
 

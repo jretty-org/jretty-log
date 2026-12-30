@@ -61,6 +61,15 @@ public class JrettySlf4jLog implements org.slf4j.Logger, Serializable {
     }
 
     /**
+     * 单参版本必须走 MessageFormatter.format(format, arg)，否则末尾为
+     * Throwable 的参数不会按异常处理（SLF4J契约），且异常会被 toString 进消息体。
+     */
+    private void formatAndLog1Arg(Level level, String format, Object arg) {
+        FormattingTuple tp = MessageFormatter.format(format, arg);
+        logger.log(FQCN, level, tp.getThrowable(), tp.getMessage());
+    }
+
+    /**
      * For formatted messages, first substitute arguments and then log.
      *
      * @param level
@@ -101,14 +110,14 @@ public class JrettySlf4jLog implements org.slf4j.Logger, Serializable {
      * Directly delegates to the wrapped <code>org.slf4j.Logger</code> instance.
      */
     public boolean isWarnEnabled() {
-        return true;
+        return logger.isWarnEnabled();
     }
 
     /**
      * Directly delegates to the wrapped <code>org.slf4j.Logger</code> instance.
      */
     public boolean isErrorEnabled() {
-        return true;
+        return logger.isErrorEnabled();
     }
 
     @Override
@@ -118,7 +127,7 @@ public class JrettySlf4jLog implements org.slf4j.Logger, Serializable {
 
     @Override
     public void trace(String format, Object arg) {
-        formatAndLog(Level.TRACE, format, arg, null);
+        formatAndLog1Arg(Level.TRACE, format, arg);
     }
 
     @Override
@@ -144,7 +153,7 @@ public class JrettySlf4jLog implements org.slf4j.Logger, Serializable {
 
     @Override
     public void debug(String format, Object arg) {
-        formatAndLog(Level.DEBUG, format, arg, null);
+        formatAndLog1Arg(Level.DEBUG, format, arg);
     }
 
     @Override
@@ -170,7 +179,7 @@ public class JrettySlf4jLog implements org.slf4j.Logger, Serializable {
 
     @Override
     public void info(String format, Object arg) {
-        formatAndLog(Level.INFO, format, arg, null);
+        formatAndLog1Arg(Level.INFO, format, arg);
     }
 
     @Override
@@ -195,7 +204,7 @@ public class JrettySlf4jLog implements org.slf4j.Logger, Serializable {
 
     @Override
     public void warn(String format, Object arg) {
-        formatAndLog(Level.WARN, format, arg, null);
+        formatAndLog1Arg(Level.WARN, format, arg);
     }
 
     @Override
@@ -220,7 +229,7 @@ public class JrettySlf4jLog implements org.slf4j.Logger, Serializable {
 
     @Override
     public void error(String format, Object arg) {
-        formatAndLog(Level.ERROR, format, arg, null);
+        formatAndLog1Arg(Level.ERROR, format, arg);
     }
 
     @Override

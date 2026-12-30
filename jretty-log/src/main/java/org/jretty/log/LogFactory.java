@@ -78,8 +78,11 @@ public class LogFactory {
         public static final String SPECIFY_CONFIG_PATH = "jretty-log.properties";
         
         public synchronized static void refreshLogConfig(final String configName) {
-            InputStream in = null;
-            in = Thread.currentThread().getContextClassLoader().getResourceAsStream(configName);
+            InputStream in = Thread.currentThread().getContextClassLoader().getResourceAsStream(configName);
+            if (in == null) {
+                throw new IllegalArgumentException("Can not load the config: [" + configName
+                        + "], please check If it exists? and Can be reached by Thread.currentThread().getContextClassLoader()?");
+            }
             Properties props = new Properties();
             try {
                 props.load(in);
@@ -87,6 +90,9 @@ public class LogFactory {
             catch (IOException e) {
                 throw new IllegalArgumentException(e.getMessage() + ". Can not load the config: [" + configName
                         + "], please check If it exists? and Can be reached by Thread.currentThread().getContextClassLoader()?");
+            }
+            finally {
+                LogUtils.closeIO(in);
             }
             Map<String, String> pmap = LogUtils.covertProperties2Map(props);
             refreshLogConfig(pmap);
@@ -199,6 +205,9 @@ public class LogFactory {
                 }
                 catch (IOException e) {
                 }
+                finally {
+                    LogUtils.closeIO(in);
+                }
                 props.clear();
                 props = null;
             }
@@ -214,7 +223,7 @@ public class LogFactory {
                     try {
                         Class.forName("org.apache.log4j.helpers.DateLayout");
                         LogManager.refreshLogConfig(Log4jLogger.LOG_NAME, "ALL");
-                        LogUtils.report("WARN: No log Config was found, 'Log4jLogger' will be used and threshold level is 'OFF'.", null);
+                        LogUtils.report("WARN: No log Config was found, 'Log4jLogger' will be used and threshold level is 'ALL'.", null);
                     } catch (ClassNotFoundException es) {
                         LogManager.refreshLogConfig(ConsoleLogger.LOG_NAME, "TRACE");
                         LogUtils.report("WARN: No log Config was found, 'ConsoleLogger' will be used and threshold level is 'TRACE'.", null);

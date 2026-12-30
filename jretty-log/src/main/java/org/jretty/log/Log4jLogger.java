@@ -120,14 +120,14 @@ public class Log4jLogger implements org.jretty.log.Logger, LoggerSupport, Serial
     @Override
     public void info(Object message, Object... msgParams) {
         if (getLogger().isInfoEnabled()) {
-            getLogger().log(FQCN, Level.INFO, LogUtils.replace(message.toString(), msgParams), null);
+            getLogger().log(FQCN, Level.INFO, LogUtils.replace(message != null ? message.toString() : null, msgParams), null);
         }
     }
 
     @Override
     public void info(Throwable e, Object message, Object... msgParams) {
         if (getLogger().isInfoEnabled()) {
-            getLogger().log(FQCN, Level.INFO, LogUtils.replace(message.toString(), msgParams), e);
+            getLogger().log(FQCN, Level.INFO, LogUtils.replace(message != null ? message.toString() : null, msgParams), e);
         }
     }
 
@@ -149,14 +149,14 @@ public class Log4jLogger implements org.jretty.log.Logger, LoggerSupport, Serial
     @Override
     public void warn(Object message, Object... msgParams) {
         if (getLogger().isEnabledFor(Level.WARN)) {
-            getLogger().log(FQCN, Level.WARN, LogUtils.replace(message.toString(), msgParams), null);
+            getLogger().log(FQCN, Level.WARN, LogUtils.replace(message != null ? message.toString() : null, msgParams), null);
         }
     }
 
     @Override
     public void warn(Throwable e, Object message, Object... msgParams) {
         if (getLogger().isEnabledFor(Level.WARN)) {
-            getLogger().log(FQCN, Level.WARN, LogUtils.replace(message.toString(), msgParams), e);
+            getLogger().log(FQCN, Level.WARN, LogUtils.replace(message != null ? message.toString() : null, msgParams), e);
         }
     }
 
@@ -177,12 +177,12 @@ public class Log4jLogger implements org.jretty.log.Logger, LoggerSupport, Serial
 
     @Override
     public void error(Object message, Object... msgParams) {
-        getLogger().log(FQCN, Level.ERROR, LogUtils.replace(message.toString(), msgParams), null);
+        getLogger().log(FQCN, Level.ERROR, LogUtils.replace(message != null ? message.toString() : null, msgParams), null);
     }
 
     @Override
     public void error(Throwable e, Object message, Object... msgParams) {
-        getLogger().log(FQCN, Level.ERROR, LogUtils.replace(message.toString(), msgParams), e);
+        getLogger().log(FQCN, Level.ERROR, LogUtils.replace(message != null ? message.toString() : null, msgParams), e);
     }
 
     @Override
@@ -203,14 +203,14 @@ public class Log4jLogger implements org.jretty.log.Logger, LoggerSupport, Serial
     @Override
     public void debug(Object message, Object... msgParams) {
         if (getLogger().isDebugEnabled()) {
-            getLogger().log(FQCN, Level.DEBUG, LogUtils.replace(message.toString(), msgParams), null);
+            getLogger().log(FQCN, Level.DEBUG, LogUtils.replace(message != null ? message.toString() : null, msgParams), null);
         }
     }
 
     @Override
     public void debug(Throwable e, Object message, Object... msgParams) {
         if (getLogger().isDebugEnabled()) {
-            getLogger().log(FQCN, Level.DEBUG, LogUtils.replace(message.toString(), msgParams), e);
+            getLogger().log(FQCN, Level.DEBUG, LogUtils.replace(message != null ? message.toString() : null, msgParams), e);
         }
     }
 
@@ -232,14 +232,14 @@ public class Log4jLogger implements org.jretty.log.Logger, LoggerSupport, Serial
     @Override
     public void trace(Object message, Object... msgParams) {
         if (getLogger().isTraceEnabled()) {
-            getLogger().log(FQCN, traceLevel, LogUtils.replace(message.toString(), msgParams), null);
+            getLogger().log(FQCN, traceLevel, LogUtils.replace(message != null ? message.toString() : null, msgParams), null);
         }
     }
 
     @Override
     public void trace(Throwable e, Object message, Object... msgParams) {
         if (getLogger().isTraceEnabled()) {
-            getLogger().log(FQCN, traceLevel, LogUtils.replace(message.toString(), msgParams), e);
+            getLogger().log(FQCN, traceLevel, LogUtils.replace(message != null ? message.toString() : null, msgParams), e);
         }
     }
 
@@ -267,7 +267,8 @@ public class Log4jLogger implements org.jretty.log.Logger, LoggerSupport, Serial
         else {
             throw new IllegalStateException("Level " + lev + " is not recognized.");
         }
-        logger.log(callerFQCN, level, msg, t);
+        // 与ConsoleLogger/Jdk14Logger/LogbackLogger保持一致：替换msgParams占位符；getLogger()保证反序列化后可用
+        getLogger().log(callerFQCN, level, LogUtils.replace(msg != null ? msg.toString() : null, msgParams), t);
     }
 
     @Override
@@ -285,6 +286,14 @@ public class Log4jLogger implements org.jretty.log.Logger, LoggerSupport, Serial
         return getLogger().isInfoEnabled();
     }
 
+    public boolean isWarnEnabled() {
+        return getLogger().isEnabledFor(Level.WARN);
+    }
+
+    public boolean isErrorEnabled() {
+        return getLogger().isEnabledFor(Level.ERROR);
+    }
+
     @Override
     public String getName() {
         return name;
@@ -293,28 +302,28 @@ public class Log4jLogger implements org.jretty.log.Logger, LoggerSupport, Serial
     @Override
     public void trace(Object message, Object p0) {
         if (getLogger().isTraceEnabled()) {
-            getLogger().log(FQCN, traceLevel, LogUtils.replace(message.toString(), p0), null);
+            getLogger().log(FQCN, traceLevel, LogUtils.replace(message != null ? message.toString() : null, p0), null);
         }
     }
 
     @Override
     public void trace(Object message, Object p0, Object p1) {
         if (getLogger().isTraceEnabled()) {
-            getLogger().log(FQCN, traceLevel, LogUtils.replace(message.toString(), p0, p1), null);
+            getLogger().log(FQCN, traceLevel, LogUtils.replace(message != null ? message.toString() : null, p0, p1), null);
         }
     }
 
     @Override
     public void trace(Object message, Object p0, Object p1, Object p2) {
         if (getLogger().isTraceEnabled()) {
-            getLogger().log(FQCN, traceLevel, LogUtils.replace(message.toString(), p0, p1, p2), null);
+            getLogger().log(FQCN, traceLevel, LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2), null);
         }
     }
 
     @Override
     public void trace(Object message, Object p0, Object p1, Object p2, Object p3) {
         if (getLogger().isTraceEnabled()) {
-            getLogger().log(FQCN, traceLevel, LogUtils.replace(message.toString(), p0, p1, p2, p3), null);
+            getLogger().log(FQCN, traceLevel, LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2, p3), null);
         }
     }
 
@@ -322,7 +331,7 @@ public class Log4jLogger implements org.jretty.log.Logger, LoggerSupport, Serial
     public void trace(Object message, Object p0, Object p1, Object p2, Object p3, Object p4) {
         if (getLogger().isTraceEnabled()) {
             getLogger().log(FQCN, traceLevel, 
-                    LogUtils.replace(message.toString(), p0, p1, p2, p3, p4), null);
+                    LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2, p3, p4), null);
         }
     }
 
@@ -330,7 +339,7 @@ public class Log4jLogger implements org.jretty.log.Logger, LoggerSupport, Serial
     public void trace(Object message, Object p0, Object p1, Object p2, Object p3, Object p4, Object p5) {
         if (getLogger().isTraceEnabled()) {
             getLogger().log(FQCN, traceLevel, 
-                    LogUtils.replace(message.toString(), p0, p1, p2, p3, p4, p5), null);
+                    LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2, p3, p4, p5), null);
         }
     }
 
@@ -338,7 +347,7 @@ public class Log4jLogger implements org.jretty.log.Logger, LoggerSupport, Serial
     public void trace(Object message, Object p0, Object p1, Object p2, Object p3, Object p4, Object p5, Object p6) {
         if (getLogger().isTraceEnabled()) {
             getLogger().log(FQCN, traceLevel, 
-                    LogUtils.replace(message.toString(), p0, p1, p2, p3, p4, p5, p6), null);
+                    LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2, p3, p4, p5, p6), null);
         }
     }
 
@@ -347,7 +356,7 @@ public class Log4jLogger implements org.jretty.log.Logger, LoggerSupport, Serial
             Object p7) {
         if (getLogger().isTraceEnabled()) {
             getLogger().log(FQCN, traceLevel, 
-                    LogUtils.replace(message.toString(), p0, p1, p2, p3, p4, p5, p6, p7), null);
+                    LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2, p3, p4, p5, p6, p7), null);
         }
     }
 
@@ -356,7 +365,7 @@ public class Log4jLogger implements org.jretty.log.Logger, LoggerSupport, Serial
             Object p7, Object p8) {
         if (getLogger().isTraceEnabled()) {
             getLogger().log(FQCN, traceLevel, 
-                    LogUtils.replace(message.toString(), p0, p1, p2, p3, p4, p5, p6, p7, p8), null);
+                    LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2, p3, p4, p5, p6, p7, p8), null);
         }
     }
 
@@ -365,14 +374,14 @@ public class Log4jLogger implements org.jretty.log.Logger, LoggerSupport, Serial
             Object p7, Object p8, Object p9) {
         if (getLogger().isTraceEnabled()) {
             getLogger().log(FQCN, traceLevel, 
-                    LogUtils.replace(message.toString(), p0, p1, p2, p3, p4, p5, p6, p7, p8, p9), null);
+                    LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2, p3, p4, p5, p6, p7, p8, p9), null);
         }
     }
 
     @Override
     public void debug(Object message, Object p0) {
         if (getLogger().isDebugEnabled()) {
-            getLogger().log(FQCN, Level.DEBUG, LogUtils.replace(message.toString(), p0), null);
+            getLogger().log(FQCN, Level.DEBUG, LogUtils.replace(message != null ? message.toString() : null, p0), null);
         }
     }
 
@@ -380,7 +389,7 @@ public class Log4jLogger implements org.jretty.log.Logger, LoggerSupport, Serial
     public void debug(Object message, Object p0, Object p1) {
         if (getLogger().isDebugEnabled()) {
             getLogger().log(FQCN, Level.DEBUG, 
-                    LogUtils.replace(message.toString(), p0, p1), null);
+                    LogUtils.replace(message != null ? message.toString() : null, p0, p1), null);
         }
     }
 
@@ -388,7 +397,7 @@ public class Log4jLogger implements org.jretty.log.Logger, LoggerSupport, Serial
     public void debug(Object message, Object p0, Object p1, Object p2) {
         if (getLogger().isDebugEnabled()) {
             getLogger().log(FQCN, Level.DEBUG, 
-                    LogUtils.replace(message.toString(), p0, p1, p2), null);
+                    LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2), null);
         }
     }
 
@@ -396,7 +405,7 @@ public class Log4jLogger implements org.jretty.log.Logger, LoggerSupport, Serial
     public void debug(Object message, Object p0, Object p1, Object p2, Object p3) {
         if (getLogger().isDebugEnabled()) {
             getLogger().log(FQCN, Level.DEBUG, 
-                    LogUtils.replace(message.toString(), p0, p1, p2, p3), null);
+                    LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2, p3), null);
         }
     }
 
@@ -404,7 +413,7 @@ public class Log4jLogger implements org.jretty.log.Logger, LoggerSupport, Serial
     public void debug(Object message, Object p0, Object p1, Object p2, Object p3, Object p4) {
         if (getLogger().isDebugEnabled()) {
             getLogger().log(FQCN, Level.DEBUG, 
-                    LogUtils.replace(message.toString(), p0, p1, p2, p3, p4), null);
+                    LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2, p3, p4), null);
         }
     }
 
@@ -412,7 +421,7 @@ public class Log4jLogger implements org.jretty.log.Logger, LoggerSupport, Serial
     public void debug(Object message, Object p0, Object p1, Object p2, Object p3, Object p4, Object p5) {
         if (getLogger().isDebugEnabled()) {
             getLogger().log(FQCN, Level.DEBUG, 
-                    LogUtils.replace(message.toString(), p0, p1, p2, p3, p4, p5), null);
+                    LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2, p3, p4, p5), null);
         }
     }
 
@@ -420,7 +429,7 @@ public class Log4jLogger implements org.jretty.log.Logger, LoggerSupport, Serial
     public void debug(Object message, Object p0, Object p1, Object p2, Object p3, Object p4, Object p5, Object p6) {
         if (getLogger().isDebugEnabled()) {
             getLogger().log(FQCN, Level.DEBUG, 
-                    LogUtils.replace(message.toString(), p0, p1, p2, p3, p4, p5, p6), null);
+                    LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2, p3, p4, p5, p6), null);
         }
     }
 
@@ -429,7 +438,7 @@ public class Log4jLogger implements org.jretty.log.Logger, LoggerSupport, Serial
             Object p7) {
         if (getLogger().isDebugEnabled()) {
             getLogger().log(FQCN, Level.DEBUG, 
-                    LogUtils.replace(message.toString(), p0, p1, p2, p3, p4, p5, p6, p7), null);
+                    LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2, p3, p4, p5, p6, p7), null);
         }
     }
 
@@ -438,7 +447,7 @@ public class Log4jLogger implements org.jretty.log.Logger, LoggerSupport, Serial
             Object p7, Object p8) {
         if (getLogger().isDebugEnabled()) {
             getLogger().log(FQCN, Level.DEBUG, 
-                    LogUtils.replace(message.toString(), p0, p1, p2, p3, p4, p5, p6, p7, p8), null);
+                    LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2, p3, p4, p5, p6, p7, p8), null);
         }
     }
 
@@ -447,7 +456,7 @@ public class Log4jLogger implements org.jretty.log.Logger, LoggerSupport, Serial
             Object p7, Object p8, Object p9) {
         if (getLogger().isDebugEnabled()) {
             getLogger().log(FQCN, Level.DEBUG, 
-                    LogUtils.replace(message.toString(), p0, p1, p2, p3, p4, p5, p6, p7, p8, p9), null);
+                    LogUtils.replace(message != null ? message.toString() : null, p0, p1, p2, p3, p4, p5, p6, p7, p8, p9), null);
         }
     }
 

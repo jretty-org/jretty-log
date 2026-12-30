@@ -103,7 +103,13 @@ public class Category {
         if (slf4jLogger.isInfoEnabled()) {
             return Level.INFO;
         }
-        return Level.WARN;
+        if (slf4jLogger.isWarnEnabled()) {
+            return Level.WARN;
+        }
+        if (slf4jLogger.isErrorEnabled()) {
+            return Level.ERROR;
+        }
+        return Level.OFF;
     }
 
     /**
@@ -141,14 +147,14 @@ public class Category {
      * Delegates tob {@link org.slf4j.Logger#isWarnEnabled} method in SLF4J
      */
     public boolean isWarnEnabled() {
-        return slf4jLogger.isInfoEnabled();
+        return slf4jLogger.isWarnEnabled();
     }
 
     /**
      * Delegates to {@link org.slf4j.Logger#isErrorEnabled} method in SLF4J
      */
     public boolean isErrorEnabled() {
-        return slf4jLogger.isInfoEnabled();
+        return slf4jLogger.isErrorEnabled();
     }
 
     /**
@@ -170,11 +176,11 @@ public class Category {
         case Level.INFO_INT:
             return slf4jLogger.isInfoEnabled();
         case Level.WARN_INT:
-            return slf4jLogger.isInfoEnabled();
+            return slf4jLogger.isWarnEnabled();
         case Level.ERROR_INT:
-            return slf4jLogger.isInfoEnabled();
+            return slf4jLogger.isErrorEnabled();
         case Priority.FATAL_INT:
-            return slf4jLogger.isInfoEnabled();
+            return slf4jLogger.isErrorEnabled();
         }
         return false;
     }

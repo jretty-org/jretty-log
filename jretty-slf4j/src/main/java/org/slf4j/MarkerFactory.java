@@ -71,8 +71,10 @@ public class MarkerFactory {
             MARKER_FACTORY = bwCompatibleGetMarkerFactoryFromBinder();
         } catch (NoClassDefFoundError e) {
             MARKER_FACTORY = new BasicMarkerFactory();
-        } catch (Exception e) {
-            // we should never get here
+        } catch (Throwable e) {
+            // 存根绑定类初始化失败抛ExceptionInInitializerError（Error），Exception接不住，
+            // 否则MarkerFactory类初始化直接崩溃，任何带Marker的日志调用都会挂掉
+            MARKER_FACTORY = new BasicMarkerFactory();
             Util.report("Unexpected failure while binding MarkerFactory", e);
         }
     }

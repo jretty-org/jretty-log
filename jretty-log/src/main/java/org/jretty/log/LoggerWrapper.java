@@ -30,10 +30,10 @@ public class LoggerWrapper implements Logger, LoggerWrapperAPI, Serializable {
     
     private static final long serialVersionUID = 3584029831676135578L;
     /** Zollty-Log 全局 Level 阀门 */
-    private static Level threshold = Level.ALL;
+    private static volatile Level threshold = Level.ALL;
     /** Zollty-Log 全局 ParentLoggers 设置 */
     @SuppressWarnings("unchecked")
-    private static Map<String, Level> parentLoggers = Collections.EMPTY_MAP;
+    private static volatile Map<String, Level> parentLoggers = Collections.EMPTY_MAP;
 
     /** Logger name */
     private String name;
@@ -405,6 +405,16 @@ public class LoggerWrapper implements Logger, LoggerWrapperAPI, Serializable {
     @Override
     public boolean isInfoEnabled() {
         return isEffectiveLevel(Level.INFO) ? this.logger.isInfoEnabled() : false;
+    }
+
+    @Override
+    public boolean isWarnEnabled() {
+        return isEffectiveLevel(Level.WARN) ? this.logger.isWarnEnabled() : false;
+    }
+
+    @Override
+    public boolean isErrorEnabled() {
+        return isEffectiveLevel(Level.ERROR) ? this.logger.isErrorEnabled() : false;
     }
 
     @Override
