@@ -5,24 +5,6 @@ jretty-log
 
 The JrettyLog is a simple, generic and flexible logging library for Java, which can work with other logging frameworks, like log4j or logback. It is not only a facade, but also provides some useful decorations for common logging frameworks, such as log monitoring, online log viewer, configuration dynamic refreshing (See its extended library [log-monitor](http://www.zollty.com/log-monitor)).
 
-
-## 为什么不是"重复造轮子"？
-
-第一次看到 jretty-log，很多人的反应是："有了 SLF4J，为什么还需要一个日志门面？"——这个疑问值得正面回答。SLF4J 解决了"门面"问题，但它在工程实践中留下了一堆真实的痛点，jretty-log 正是针对这些痛点交出的另一份答卷：
-
-| SLF4J 生态里真实存在的痛点 | jretty-log 的答案 |
-|---|---|
-| StaticLoggerBinder 绑定地狱：绑定冲突（Multiple bindings）、绑定缺失（Failed to load StaticLoggerBinder）、悄然降级为 NOP | 没有任何 classpath 绑定魔法，后端由一行配置或自动探测显式决定，出问题时报错清晰可定位 |
-| 门面 + 绑定至少两个 jar，还要小心翼翼管理它们的版本 | **一个 jar 全家桶**：门面 + 内置 ConsoleLogger 实现 + 三大桥接模块，单 jar 即可运行 |
-| `error(String, Object...)` 中 Throwable 只能放在最后，且不参与占位符，异常日志"信息与堆栈割裂" | **异常前置签名**：`log.error(e, "queryById failed, id={}", id)`，业务说明与异常堆栈天然同条输出 |
-| 多参数调用必须构造 `Object[]`，高频日志产生额外分配 | **2~10 参专用重载**：`log.debug(msg, a, b)` 直达，不构造数组 |
-| 门面只是转发器，想统计日志量只能改代码到处埋点 | **内置调用统计（Mlf4j 理念）**：`LoggerManager.getLoggerExeMap()` 提供每个 logger 各级别的累计调用次数，日志监控是这个项目的立身之本 |
-| logback.xml / log4j.xml 配置沉重，改配置要重启或依赖外部组件 | **一个 properties 文件 + 运行时热刷新**：`refreshLogConfig` 支持从 classpath 文件或任意 `Map`（DB、ZooKeeper、配置中心）注入 |
-| 收编第三方日志要再拖一串 xxx-over-slf4j、log4j-over 的包 | 内置 `jretty-log4j`（log4j 1.x 收编）、`jretty-commons-logging`（JCL 收编）、`jretty-slf4j`（slf4j-api 复刻） |
-
-还有一条最重要的设计事实：**jretty-log 核心包不含任何 `org.slf4j` 类**，它与官方 slf4j-api + logback 可以同时出现在同一个应用里，两套门面的日志汇入**同一个 logback LoggerContext**——它不是要"取代你现有的日志体系"，而是多一个顺手、可靠的选择。别人的项目用别人的，你的项目用你自己的，互不干扰。
-
-
 ## 核心特性
 
 1. **简洁 API，零配置起步**——`LogFactory.getLogger()` 无参调用，自动以调用类的全限定名作为 logger 名称；不加任何配置时自动探测后端：classpath 有 logback 走 logback，有 log4j 走 log4j，否则内置控制台直接输出。
@@ -155,6 +137,24 @@ for (LoggerExeInfo info : stats.values()) {
 2. jretty-log 改进了日志 API，记录方式更高效，比如 `logger.debug(msgPattern, arg...)` 配合 `logger.debug(msgPattern, arg1, arg2)`，让 2 个参数的调用无需再转换成数组形式，有一定性能优势。
 3. jretty-log 配置简单，支持自动识别项目中的日志框架（log4j、logback），可以零配置，支持配置的扩展（比如从数据库，或者远程的 zk 配置中心获取配置）。
 4. jretty-log 扩展性极强，不但天生支持日志监控，还支持自定义 logger wrapper，日志拦截、过滤之类的功能非常灵活。
+
+
+## 为什么不是"重复造轮子"？
+
+jretty-log诞生于2013年，那是Log4j 1.x主导的时代，那时SLF4J也才诞生不久，我在开发公司级日志组件的时候，做了很多的独立设计，这些设计与SLF4J不同，但我也需要日志门面功能，所以借鉴了它的一些设计。
+因此，SLF4J 解决了"门面"问题，但它在工程实践中功能单一，而jretty-log 则融入了更多工程实践需求（如日志监控、日志量统计、日志配置动态刷新、日志桥接、日志门面与实现分离等），并对SLF4J进行了以下改进：
+
+| SLF4J 生态里真实存在的痛点 | jretty-log 的答案 |
+|---|---|
+| StaticLoggerBinder 绑定地狱：绑定冲突（Multiple bindings）、绑定缺失（Failed to load StaticLoggerBinder）、悄然降级为 NOP | 没有任何 classpath 绑定魔法，后端由一行配置或自动探测显式决定，出问题时报错清晰可定位 |
+| 门面 + 绑定至少两个 jar，还要小心翼翼管理它们的版本 | **一个 jar 全家桶**：门面 + 内置 ConsoleLogger 实现 + 三大桥接模块，单 jar 即可运行 |
+| `error(String, Object...)` 中 Throwable 只能放在最后，且不参与占位符，异常日志"信息与堆栈割裂" | **异常前置签名**：`log.error(e, "queryById failed, id={}", id)`，业务说明与异常堆栈天然同条输出 |
+| 多参数调用必须构造 `Object[]`，高频日志产生额外分配 | **2~10 参专用重载**：`log.debug(msg, a, b)` 直达，不构造数组 |
+| 门面只是转发器，想统计日志量只能改代码到处埋点 | **内置调用统计（Mlf4j 理念）**：`LoggerManager.getLoggerExeMap()` 提供每个 logger 各级别的累计调用次数，日志监控是这个项目的立身之本 |
+| logback.xml / log4j.xml 配置沉重，改配置要重启或依赖外部组件 | **一个 properties 文件 + 运行时热刷新**：`refreshLogConfig` 支持从 classpath 文件或任意 `Map`（DB、ZooKeeper、配置中心）注入 |
+| 收编第三方日志要再拖一串 xxx-over-slf4j、log4j-over 的包 | 内置 `jretty-log4j`（log4j 1.x 收编）、`jretty-commons-logging`（JCL 收编）、`jretty-slf4j`（slf4j-api 复刻） |
+
+还有一条最重要的设计事实：**jretty-log 核心包不含任何 `org.slf4j` 类**，它与官方 slf4j-api + logback 可以同时出现在同一个应用里，两套门面的日志汇入**同一个 logback LoggerContext**——它不是要"取代你现有的日志体系"，而是多一个顺手、可靠的选择。别人的项目用别人的，你的项目用你自己的，互不干扰。
 
 
 ## 更多文档
