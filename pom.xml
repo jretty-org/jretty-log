@@ -52,22 +52,23 @@
         <version>1.2.2</version>
       </dependency>
 
+      <!-- reload4j 是 log4j 1.2.17 的安全平替（包名同为 org.apache.log4j，零代码改动），修复 log4j 1.x 全部已知 CVE -->
       <dependency>
-        <groupId>log4j</groupId>
-        <artifactId>log4j</artifactId>
-        <version>1.2.17</version>
+        <groupId>ch.qos.reload4j</groupId>
+        <artifactId>reload4j</artifactId>
+        <version>1.2.26</version>
       </dependency>
       
       <dependency>
         <groupId>ch.qos.logback</groupId>
         <artifactId>logback-core</artifactId>
-        <version>1.2.10</version>
+        <version>1.2.13</version>
       </dependency>
       
       <dependency>
         <groupId>ch.qos.logback</groupId>
         <artifactId>logback-classic</artifactId>
-        <version>1.2.10</version>
+        <version>1.2.13</version>
       </dependency>
 
       <!-- for test -->
