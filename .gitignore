@@ -49,3 +49,6 @@ local.properties
 *.rar
 # --*.zip
 *.gz
+
+# file logger test/build output
+logs/

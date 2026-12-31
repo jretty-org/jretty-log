@@ -1,18 +1,30 @@
+/*
+ * Copyright (C) 2013-2026 the original author or authors.
+ *
+ * [Jretty-Log && Mlf4j (Monitoring Logging Facade for Java)]
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License").
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * Create by ZollTy on 2013-6-22 (http://blog.zollty.com/, zollty@163.com)
+ */
 package org.jretty.log;
 
 import java.io.Serializable;
 import java.util.*;
 
 /**
- * 组合日志器，将日志转发给多个日志器，并支持日志级别过滤
+ * 组合日志器，将日志转发给多个日志器（控制台 + 全量文件 + 错误文件），并支持日志级别过滤
  * @author zollty
  * @since 2026-02-07
  */
 public class CompositeLogger implements Logger, LoggerSupport, Serializable {
     // 全局配置
     protected static Level globalLevel = Level.DEBUG;
-    // 白名单配置
-    private final Set<String> whiteListPrefixes = new HashSet<>();
 
     private final String name;
 
@@ -21,38 +33,51 @@ public class CompositeLogger implements Logger, LoggerSupport, Serializable {
     private static FileLoggerFactory fileLoggerFactoryError;
 
     public CompositeLogger(String name) {
+        initDefaultFactories();
         this.name = name;
         this.consoleLogger = new ConsoleLogger(name);
     }
 
     public CompositeLogger() {
-        this.name = null;
-        this.consoleLogger = null;
+        this("CompositeLogger");
+    }
 
+    /**
+     * 初始化全局共用的文件日志工厂（全量文件 + 错误文件两个目的地）。
+     * 幂等且线程安全：所有实例共享同一组工厂，避免对同一日志文件重复创建appender
+     * （FileLoggerCreator会对同路径的重复创建抛异常）。
+     */
+    private static synchronized void initDefaultFactories() {
+        if (fileLoggerFactoryApp != null) {
+            return;
+        }
         Map<String, String> config = FileLoggerCreator.getLogConfig();
 
-        CompositeLogger.fileLoggerFactoryApp = new FileLoggerFactory(
-                config.getOrDefault("appender.CompositeLogger.appLogPath", "./logs/app.log"),
+        fileLoggerFactoryApp = new FileLoggerFactory(
+                getConfigValue(config, "appender.CompositeLogger.appLogPath", "./logs/app.log"),
                 config
         );
-        CompositeLogger.fileLoggerFactoryError = new FileLoggerFactory(
-                config.getOrDefault("appender.CompositeLogger.errorLogPath", "./logs/error.log"),
+        fileLoggerFactoryError = new FileLoggerFactory(
+                getConfigValue(config, "appender.CompositeLogger.errorLogPath", "./logs/error.log"),
                 config
         );
 
+        Set<String> prefixes = new HashSet<String>();
         String appLogPrefixes = config.get("appender.CompositeLogger.appLoggerPrefixes");
         if (appLogPrefixes != null) {
             for (String prefix : appLogPrefixes.split(",")) {
-                this.whiteListPrefixes.add(prefix.trim());
+                prefixes.add(prefix.trim());
             }
         }
-        CompositeLogger.fileLoggerFactoryApp.setWhiteList(whiteListPrefixes);
+        fileLoggerFactoryApp.setWhiteList(prefixes);
 
-        String errorLogLevel = config.getOrDefault("appender.CompositeLogger.errorLogLevel", "WARN");
-        CompositeLogger.fileLoggerFactoryError.setGlobalLevel(errorLogLevel.trim());
-        String appLogLevel = config.getOrDefault("appender.CompositeLogger.appLogLevel", "DEBUG");
-        CompositeLogger.fileLoggerFactoryApp.setGlobalLevel(appLogLevel.trim());
+        fileLoggerFactoryError.setGlobalLevel(getConfigValue(config, "appender.CompositeLogger.errorLogLevel", "WARN"));
+        fileLoggerFactoryApp.setGlobalLevel(getConfigValue(config, "appender.CompositeLogger.appLogLevel", "DEBUG"));
+    }
 
+    private static String getConfigValue(Map<String, String> config, String key, String defVal) {
+        String value = config.get(key);
+        return (value != null && value.trim().length() > 0) ? value : defVal;
     }
 
 
@@ -61,13 +86,14 @@ public class CompositeLogger implements Logger, LoggerSupport, Serializable {
      * 核心路由方法：可以根据已知参数信息（如调用者包名和日志级别）决定使用哪个appender
      */
     protected List<Logger> matchLoggers(Level level, Object message, Throwable throwable) {
-        List<Logger> loggers = new ArrayList<>();
+        List<Logger> loggers = new ArrayList<Logger>();
         loggers.add(consoleLogger);
+        String loggerName = name == null ? "CompositeLogger" : name;
         if (level.isGreaterOrEqual(Level.WARN)) {
-            loggers.add(this.fileLoggerFactoryError.getLogger(this.name));
+            loggers.add(this.fileLoggerFactoryError.getLogger(loggerName));
         }
-        if (this.fileLoggerFactoryApp.isInWhiteList(this.name)) {
-            loggers.add(this.fileLoggerFactoryApp.getLogger(this.name));
+        if (this.fileLoggerFactoryApp.isInWhiteList(loggerName)) {
+            loggers.add(this.fileLoggerFactoryApp.getLogger(loggerName));
         }
         return loggers;
     }
@@ -264,104 +290,107 @@ public class CompositeLogger implements Logger, LoggerSupport, Serializable {
     }
 
     // ==================== 扩展方法实现 ====================
+    // 统一委托给log方法做格式化，不能直接 trace(msg, new Object[]{...})——
+    // 该写法会被重载解析到 trace(Object, Object) 自身，导致无限递归
 
+    @Override
     public void trace(Object message, Object p0) {
-        trace(message, new Object[]{p0});
+        log(name, Level.TRACE, null, message, p0);
     }
 
     @Override
     public void trace(Object message, Object p0, Object p1) {
-        trace(message, new Object[]{p0, p1});
+        log(name, Level.TRACE, null, message, p0, p1);
     }
 
     @Override
     public void trace(Object message, Object p0, Object p1, Object p2) {
-        trace(message, new Object[]{p0, p1, p2});
+        log(name, Level.TRACE, null, message, p0, p1, p2);
     }
 
     @Override
     public void trace(Object message, Object p0, Object p1, Object p2, Object p3) {
-        trace(message, new Object[]{p0, p1, p2, p3});
+        log(name, Level.TRACE, null, message, p0, p1, p2, p3);
     }
 
     @Override
     public void trace(Object message, Object p0, Object p1, Object p2, Object p3, Object p4) {
-        trace(message, new Object[]{p0, p1, p2, p3, p4});
+        log(name, Level.TRACE, null, message, p0, p1, p2, p3, p4);
     }
 
     @Override
     public void trace(Object message, Object p0, Object p1, Object p2, Object p3, Object p4, Object p5) {
-        trace(message, new Object[]{p0, p1, p2, p3, p4, p5});
+        log(name, Level.TRACE, null, message, p0, p1, p2, p3, p4, p5);
     }
 
     @Override
     public void trace(Object message, Object p0, Object p1, Object p2, Object p3, Object p4, Object p5, Object p6) {
-        trace(message, new Object[]{p0, p1, p2, p3, p4, p5, p6});
+        log(name, Level.TRACE, null, message, p0, p1, p2, p3, p4, p5, p6);
     }
 
     @Override
     public void trace(Object message, Object p0, Object p1, Object p2, Object p3, Object p4, Object p5, Object p6, Object p7) {
-        trace(message, new Object[]{p0, p1, p2, p3, p4, p5, p6, p7});
+        log(name, Level.TRACE, null, message, p0, p1, p2, p3, p4, p5, p6, p7);
     }
 
     @Override
     public void trace(Object message, Object p0, Object p1, Object p2, Object p3, Object p4, Object p5, Object p6, Object p7, Object p8) {
-        trace(message, new Object[]{p0, p1, p2, p3, p4, p5, p6, p7, p8});
+        log(name, Level.TRACE, null, message, p0, p1, p2, p3, p4, p5, p6, p7, p8);
     }
 
     @Override
     public void trace(Object message, Object p0, Object p1, Object p2, Object p3, Object p4, Object p5, Object p6, Object p7, Object p8, Object p9) {
-        trace(message, new Object[]{p0, p1, p2, p3, p4, p5, p6, p7, p8, p9});
+        log(name, Level.TRACE, null, message, p0, p1, p2, p3, p4, p5, p6, p7, p8, p9);
     }
 
     @Override
     public void debug(Object message, Object p0) {
-        debug(message, new Object[]{p0});
+        log(name, Level.DEBUG, null, message, p0);
     }
 
     @Override
     public void debug(Object message, Object p0, Object p1) {
-        debug(message, new Object[]{p0, p1});
+        log(name, Level.DEBUG, null, message, p0, p1);
     }
 
     @Override
     public void debug(Object message, Object p0, Object p1, Object p2) {
-        debug(message, new Object[]{p0, p1, p2});
+        log(name, Level.DEBUG, null, message, p0, p1, p2);
     }
 
     @Override
     public void debug(Object message, Object p0, Object p1, Object p2, Object p3) {
-        debug(message, new Object[]{p0, p1, p2, p3});
+        log(name, Level.DEBUG, null, message, p0, p1, p2, p3);
     }
 
     @Override
     public void debug(Object message, Object p0, Object p1, Object p2, Object p3, Object p4) {
-        debug(message, new Object[]{p0, p1, p2, p3, p4});
+        log(name, Level.DEBUG, null, message, p0, p1, p2, p3, p4);
     }
 
     @Override
     public void debug(Object message, Object p0, Object p1, Object p2, Object p3, Object p4, Object p5) {
-        debug(message, new Object[]{p0, p1, p2, p3, p4, p5});
+        log(name, Level.DEBUG, null, message, p0, p1, p2, p3, p4, p5);
     }
 
     @Override
     public void debug(Object message, Object p0, Object p1, Object p2, Object p3, Object p4, Object p5, Object p6) {
-        debug(message, new Object[]{p0, p1, p2, p3, p4, p5, p6});
+        log(name, Level.DEBUG, null, message, p0, p1, p2, p3, p4, p5, p6);
     }
 
     @Override
     public void debug(Object message, Object p0, Object p1, Object p2, Object p3, Object p4, Object p5, Object p6, Object p7) {
-        debug(message, new Object[]{p0, p1, p2, p3, p4, p5, p6, p7});
+        log(name, Level.DEBUG, null, message, p0, p1, p2, p3, p4, p5, p6, p7);
     }
 
     @Override
     public void debug(Object message, Object p0, Object p1, Object p2, Object p3, Object p4, Object p5, Object p6, Object p7, Object p8) {
-        debug(message, new Object[]{p0, p1, p2, p3, p4, p5, p6, p7, p8});
+        log(name, Level.DEBUG, null, message, p0, p1, p2, p3, p4, p5, p6, p7, p8);
     }
 
     @Override
     public void debug(Object message, Object p0, Object p1, Object p2, Object p3, Object p4, Object p5, Object p6, Object p7, Object p8, Object p9) {
-        debug(message, new Object[]{p0, p1, p2, p3, p4, p5, p6, p7, p8, p9});
+        log(name, Level.DEBUG, null, message, p0, p1, p2, p3, p4, p5, p6, p7, p8, p9);
     }
 
     public static void setGlobalLevel(final String level) {

@@ -83,19 +83,23 @@ public class SimpleFileAppender implements Serializable {
                     parentDir.mkdirs();
                 }
                 System.out.println("Log file: " + currentLogFile.getAbsolutePath());
-                
+
                 // 检查当前文件是否存在且超过大小限制
                 if (currentLogFile.exists() && currentLogFile.length() >= maxFileSize) {
                     rollOver();
+                } else {
+                    openWriter();
                 }
-                
-                writer = new BufferedWriter(new FileWriter(currentLogFile, true));
-                currentFileSize = currentLogFile.length();
             } catch (IOException e) {
                 System.err.println("Failed to initialize log file writer: " + e.getMessage());
                 e.printStackTrace();
             }
         }
+    }
+
+    private void openWriter() throws IOException {
+        writer = new BufferedWriter(new FileWriter(currentLogFile, true));
+        currentFileSize = currentLogFile.length();
     }
 
     /**
@@ -109,9 +113,18 @@ public class SimpleFileAppender implements Serializable {
                 writer = null;
             }
 
-            // 压缩当前文件
-            if (compressBackup && currentLogFile.exists() && currentLogFile.length() > 0) {
-                compressLogFile(currentLogFile, currentFileIndex);
+            // 轮转当前文件：压缩或重命名移走，避免原文件持续超限导致反复轮转
+            if (currentLogFile.exists() && currentLogFile.length() > 0) {
+                if (compressBackup) {
+                    compressLogFile(currentLogFile, currentFileIndex);
+                } else {
+                    File rolledFile = new File(currentLogFile.getParentFile(),
+                            buildBackupName(currentLogFile, currentFileIndex, false));
+                    if (rolledFile.exists()) {
+                        rolledFile.delete();
+                    }
+                    currentLogFile.renameTo(rolledFile);
+                }
             }
 
             if (currentFileIndex >= maxBackupIndex) {
@@ -119,24 +132,28 @@ public class SimpleFileAppender implements Serializable {
             }
 
             currentFileIndex++;
-            
-            // 重新初始化写入器
-            initWriter();
-            
+
+            // 直接重开写入器（不能回头调initWriter重新检查大小，否则会互相递归）
+            openWriter();
+
         } catch (IOException e) {
             System.err.println("Failed to rollover log file: " + e.getMessage());
             e.printStackTrace();
         }
     }
 
+    private String buildBackupName(File logFile, int index, boolean compress) {
+        String fileName = logFile.getName();
+        String baseName = LogUtils.getFilenameWithoutExtension(fileName);
+        String extension = LogUtils.getFilenameExtension(fileName);
+        return String.format("%s-%03d.%s%s", baseName, index, extension, compress ? ".zip" : "");
+    }
+
     /**
      * 压缩日志文件
      */
     private void compressLogFile(File fileToCompress, int index) throws IOException {
-        String fileName = fileToCompress.getName();
-        String baseName = LogUtils.getFilenameWithoutExtension(fileName);
-        String extension = LogUtils.getFilenameExtension(fileName);
-        String zipFileName = String.format("%s-%03d.%s.zip", baseName, index, extension);
+        String zipFileName = buildBackupName(fileToCompress, index, true);
         
         File zipFile = new File(fileToCompress.getParentFile(), zipFileName);
         // 删除旧文件

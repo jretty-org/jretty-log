@@ -36,34 +36,40 @@ SimpleFileAppender 是一个基于文件的日志追加器，具有以下主要�
 ### 1. 基本使用
 
 ```java
-// 获取文件日志实例
-Logger logger = FileLoggerFactory.getLogger(MyClass.class);
+// 创建工厂时指定日志文件路径
+FileLoggerFactory factory = new FileLoggerFactory("./logs/app.log");
 
-// 记录日志
+// 获取文件日志实例
+Logger logger = factory.getLogger(MyClass.class);
+
+// 记录日志（异常前置，与业务说明同条输出）
 logger.info("这是一条信息日志");
-logger.error("这是一条错误日志", exception);
+logger.error(exception, "这是一条错误日志, id={}", id);
 ```
 
 ### 2. 配置示例
 
 ```java
-// 设置日志文件路径
-SimpleFileAppender.setLogFilePath("./logs/myapp.log");
+// 创建工厂（构造时指定日志文件路径）
+FileLoggerFactory factory = new FileLoggerFactory("./logs/myapp.log");
 
 // 设置文件大小限制为50MB
-SimpleFileAppender.setMaxFileSize(50 * 1024 * 1024);
+factory.setMaxFileSize(50 * 1024 * 1024);
 
 // 设置最大备份数为100
-SimpleFileAppender.setMaxBackupIndex(100);
+factory.setMaxBackupIndex(100);
 
 // 启用压缩备份
-SimpleFileAppender.setCompressBackup(true);
+factory.setCompressBackup(true);
 
 // 设置日志级别
-SimpleFileAppender.setGlobalLevel("INFO");
+factory.setGlobalLevel("INFO");
 
 // 显示线程信息
-SimpleFileAppender.setShowThread(true);
+factory.setShowThread(true);
+
+// 应用结束时关闭资源
+factory.shutdown();
 ```
 
 ### 3. 日志轮转机制
@@ -73,16 +79,16 @@ SimpleFileAppender.setShowThread(true);
 1. 当前日志文件大小 >= maxFileSize
 2. 系统会执行以下操作：
    - 关闭当前文件写入器
-   - 将当前文件压缩为 ZIP 格式
-   - 文件名格式：`原文件名-001.原扩展名.zip`
+   - 将当前文件压缩为 ZIP 格式（compressBackup=false 时改为重命名归档，避免原文件持续超限）
+   - 文件名格式：`原文件名-000.原扩展名.zip`（编号从000开始递增）
    - 创建新的日志文件继续写入
-   - 如果备份数量达到上限，删除最旧的备份文件
+   - 备份编号循环复用（编号到达 maxBackupIndex 后归零，覆盖同编号的旧备份）
 
 ### 4. 文件命名规则
 
 - **当前日志文件**：`app.log`
-- **备份文件**：`app-001.log.zip`, `app-002.log.zip`, ..., `app-999.log.zip`
-- **循环机制**：达到999个后重新从001开始，删除最早的备份
+- **备份文件**：`app-000.log.zip`, `app-001.log.zip`, ..., `app-999.log.zip`（compressBackup=false 时为 `app-000.log` 等重命名归档）
+- **循环机制**：编号到达 maxBackupIndex 后归零，从头覆盖同编号的旧备份，磁盘占用始终有上限
 
 ## 注意事项
 

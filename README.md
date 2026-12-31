@@ -13,8 +13,9 @@ The JrettyLog is a simple, generic and flexible logging library for Java, which 
 4. **灵活的级别控制**——全局 threshold、全局 globalLevel、包级 `logger.xxx=LEVEL` 三层控制，一行配置精确到一个包。
 5. **配置热刷新**——`LogFactory.LogManager.refreshLogConfig(...)` 运行时生效，方法级 synchronized，级别与后端均可在线切换。
 6. **内置日志调用统计**——Mlf4j（Monitoring Logging Facade for Java）理念：在日志入口统一埋点计数，天然适合日志量监控与异常次数告警。
-7. **可扩展**——支持自定义 logger wrapper，日志拦截、过滤灵活可插拔；配套扩展库 [log-monitor](http://www.zollty.com/log-monitor) 提供 Web 控制台（在线查看日志、动态调级别、输出统计）。
-8. **轻量无负担**——核心 jar 编译期零第三方依赖（logback/log4j 均为 provided 按需挂载，不污染你的依赖树），Java 8 编译目标，适配 Spring Boot 3.x，嵌入式/小工具/瘦环境友好。
+7. **内置文件日志**——不依赖 logback 也能落盘：SimpleFileAppender 自动轮转 + ZIP 压缩归档 + 循环备份；CompositeLogger 一行路由"控制台 + 全量文件 + 错误文件"三路输出，包名白名单精确过滤。
+8. **可扩展**——支持自定义 logger wrapper，日志拦截、过滤灵活可插拔；配套扩展库 [log-monitor](http://www.zollty.com/log-monitor) 提供 Web 控制台（在线查看日志、动态调级别、输出统计）。
+9. **轻量无负担**——核心 jar 编译期零第三方依赖（logback/log4j 均为 provided 按需挂载，不污染你的依赖树），Java 8 编译目标、JDK API 用量限定在 Java 7 及以下（Animal Sniffer 门禁，老安卓设备友好），适配 Spring Boot 3.x，嵌入式/小工具/瘦环境友好。
 
 
 ## 三种使用模式
@@ -83,6 +84,56 @@ LogFactory.LogManager.refreshLogConfig("jretty-log.properties");
 // 方式二：直接注入 Map——来源随意：DB、ZooKeeper、HTTP 配置中心……
 LogFactory.LogManager.refreshLogConfig(loadConfigFromMyConfigCenter());
 ```
+
+
+## 内置文件日志与组合路由（不需要 logback 也能落盘）
+
+不想碰 logback.xml / log4j.xml 也能把日志写到文件——核心 jar 自带完整的文件日志能力，纯 properties 配置。
+
+### FileLoggerFactory：直接把日志落到文件
+
+```java
+// 指定日志文件路径创建工厂，该工厂产出的所有Logger写入同一个文件
+FileLoggerFactory factory = new FileLoggerFactory("./logs/app.log");
+Logger log = factory.getLogger(MyClass.class);
+
+log.info("Application started");
+log.error(e, "queryById failed, id={}", id);
+
+// 轮转策略全部可配
+factory.setMaxFileSize(100 * 1024 * 1024); // 单文件上限，默认100MB
+factory.setMaxBackupIndex(999);            // 备份个数，循环复用
+factory.setCompressBackup(true);           // 旧文件ZIP压缩归档
+factory.setGlobalLevel("INFO");
+
+factory.shutdown(); // 应用退出前关闭资源
+```
+
+自动轮转：单文件到达上限后自动切换新文件，旧文件压缩为 `app-000.log.zip`、`app-001.log.zip`……循环复用最多 999 个备份，磁盘占用可控。
+
+### CompositeLogger：控制台 + 全量文件 + 错误文件，一次到位
+
+```java
+// INFO 及以下走控制台与全量文件；WARN 及以上额外写入错误文件——
+// 告警排查时只需要盯一个 error.log
+CompositeLogger log = new CompositeLogger("com.mycompany.service.OrderService");
+log.info("order created, id={}", orderId);          // 控制台 + 全量文件
+log.error(e, "pay failed, orderId={}", orderId);    // 控制台 + 全量文件 + 错误文件
+```
+
+也可以通过配置整体接管——LogFactory 支持任意实现了 `LoggerSupport` 接口的自定义后端类，直接把 rootLogger 指向它：
+
+```properties
+rootLogger=TRACE,org.jretty.log.CompositeLogger
+
+appender.CompositeLogger.appLogPath=./logs/app.log         # 全量文件
+appender.CompositeLogger.errorLogPath=./logs/error.log     # 错误文件
+appender.CompositeLogger.appLogLevel=DEBUG                 # 全量文件级别
+appender.CompositeLogger.errorLogLevel=WARN                # 错误文件级别
+appender.CompositeLogger.appLoggerPrefixes=com.mycompany   # 包名白名单：只有这些包的日志写全量文件
+```
+
+包名白名单让"全量文件"只记录业务包的日志，第三方框架的噪音自动排除；错误文件不受白名单限制，WARN 以上始终落盘。这正是 jretty-log 可扩展性的体现——想自定义路由策略，实现一个 LoggerSupport 接口即可接入。
 
 
 ## 内置监控统计（SLF4J 没有的维度）

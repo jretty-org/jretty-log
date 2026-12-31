@@ -21,41 +21,33 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
- * 文件日志工厂类，采用单例模式，用于创建和管理FileLogger实例
+ * 文件日志工厂类，用于创建和管理FileLogger实例
  * 
  * 使用方式：
- * 1. 首先必须调用 initialize(String logFilePath) 方法初始化日志文件路径
- * 2. 初始化完成后才能调用其他方法获取Logger实例或进行配置
+ * 1. 通过构造器传入日志文件路径完成初始化：new FileLoggerFactory("./logs/app.log")
+ * 2. 初始化完成后即可调用其他方法获取Logger实例或进行配置
+ * 3. 应用结束时调用 shutdown() 关闭资源（shutdown后不可再getLogger）
  * 
  * @author zollty
  * @since 2026-02-07
  */
 public class FileLoggerFactory implements ILoggerFactory {
 
-    // 状态标志
-    private static volatile boolean initialized = false;
-
     private final FakeLogger fakeLogger = new FakeLogger("FakeLogger");
     
     // 日志映射缓存
     private final ConcurrentMap<String, Logger> loggerMap = new ConcurrentHashMap<>();
-    private FileLoggerCreator loggerCreator;
+    private volatile FileLoggerCreator loggerCreator;
     
     // 白名单配置
     private final Set<String> whiteListPrefixes = new HashSet<>();
-    private boolean whiteListEnabled = false;
-
-    // 私有构造函数
-    private FileLoggerFactory() {
-        // 私有构造函数防止外部实例化
-    }
+    private volatile boolean whiteListEnabled = false;
 
     public FileLoggerFactory(String logFilePath) {
         this(logFilePath, null);
     }
 
     public FileLoggerFactory(String logFilePath, Map<String, String> config) {
-        // 私有构造函数防止外部实例化
         loggerCreator = new FileLoggerCreator(logFilePath);
         if (config == null) {
             config = FileLoggerCreator.getLogConfig();
@@ -63,6 +55,7 @@ public class FileLoggerFactory implements ILoggerFactory {
 
         String appLogPrefixes = config.get("appender.FileLogger.loggerPrefixes");
         if (appLogPrefixes != null) {
+            whiteListEnabled = true;
             for (String prefix : appLogPrefixes.split(",")) {
                 this.whiteListPrefixes.add(prefix.trim());
             }
@@ -131,6 +124,9 @@ public class FileLoggerFactory implements ILoggerFactory {
         if (!whiteListEnabled || whiteListPrefixes.isEmpty()) {
             return true;
         }
+        if (name == null) {
+            return false;
+        }
         
         for (String prefix : whiteListPrefixes) {
             if (name.startsWith(prefix)) {
@@ -148,10 +144,14 @@ public class FileLoggerFactory implements ILoggerFactory {
      */
     @Override
     public Logger getLogger(String name) {
+        FileLoggerCreator creator = this.loggerCreator;
+        if (creator == null) {
+            throw new IllegalStateException("FileLoggerFactory has been shutdown, can not getLogger: " + name);
+        }
         Logger logger = this.loggerMap.get(name);
         if (logger == null) {
             if (isInWhiteList(name)) {
-                logger = this.loggerCreator.newInstance(name);
+                logger = creator.newInstance(name);
             } else {
                 logger = fakeLogger;
             }
